@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New Year 2027 Surprise Card</title>
+<meta name="claude:search" content="An animated New Year 2027 greeting card. Tap the gift to open it and see fireworks and a name, or type a friend’s name to make a surprise link. Dark night sky with golden text.">
+<style>
+:root{color-scheme:dark;--bg:#0d0a24;--text:#fff;--gold:#ffc83d;--panel:#1d1845;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;padding:20px;width:min(90vw,380px)}
+button,input{font:inherit;border-radius:12px;border:0;padding:12px}
+button{background:var(--gold);color:#221700;font-weight:700;cursor:pointer}
+input{width:100%;box-sizing:border-box;background:var(--panel);color:var(--text);margin-bottom:8px}
+#gift{font-size:96px;background:none;animation:b 1s infinite alternate}
+@keyframes b{to{transform:translateY(-14px) rotate(5deg)}}
+#card h1{font-size:clamp(40px,13vw,64px);color:var(--gold);margin:8px 0;overflow-wrap:anywhere;animation:p 1s}
+@keyframes p{from{transform:scale(0)}}
+#maker{margin-top:28px}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c"></canvas>
+<main>
+<div id="start"><p>You have a surprise 🎉</p><button id="gift" aria-label="Open the gift">🎁</button><p>Tap the gift</p></div>
+<div id="card" hidden><p>Happy New Year 2027</p><h1 id="name"></h1><p id="msg"></p><p style="font-size:32px">🥳🎂🎈✨</p></div>
+<div id="maker"><input id="in" placeholder="Friend’s name" maxlength="30"><input id="m" placeholder="Apna message (optional)" maxlength="150"><button id="go">Card banao</button> <button id="wa" hidden>WhatsApp par bhejo</button><p id="out"></p></div>
+</main>
+<script>
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');let P=[],on=false;
+const DEF='Naya saal aapke liye khushiyan aur success laaye!';
+function load(){const h=location.hash.slice(1);let n='',m='';try{[n,m]=h.split('~').map(decodeURIComponent)}catch(e){}$('name').textContent=n||'My Friend';$('msg').textContent=m||DEF;$('maker').hidden=!!h}
+function tune(){try{const A=new(window.AudioContext||window.webkitAudioContext)();[523,659,784,1047,784,1047,1319].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+i*.22;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.6)})}catch(e){}}
+addEventListener('hashchange',load);load();
+function boom(){const X=Math.random()*c.width,Y=Math.random()*c.height*.6,h=Math.random()*360;for(let i=0;i<60;i++){const a=i/60*6.283,s=1+Math.random()*3;P.push({x:X,y:Y,u:Math.cos(a)*s,v:Math.sin(a)*s,l:80,h})}}
+function draw(){x.clearRect(0,0,c.width,c.height);P=P.filter(p=>p.l-->0);for(const p of P){p.x+=p.u;p.y+=p.v;p.v+=.03;x.fillStyle=`hsla(${p.h},100%,65%,${p.l/80})`;x.fillRect(p.x,p.y,3,3)}requestAnimationFrame(draw)}
+function size(){c.width=innerWidth;c.height=innerHeight}addEventListener('resize',size);size();draw();
+function open_(){tune();$('start').hidden=true;$('card').hidden=false;if(!on){on=true;boom();setInterval(boom,700)}}
+$('gift').onclick=open_;
+const enc=t=>encodeURIComponent(t).replace(/~/g,'%7E');
+let link='';
+$('go').onclick=()=>{const n=$('in').value.trim(),m=$('m').value.trim();if(!n){$('out').textContent='Pehle dost ka naam likho.';return}const h='#'+enc(n)+(m?'~'+enc(m):'');link=location.href.split('#')[0]+h;history.replaceState(null,'',h);$('name').textContent=n;$('msg').textContent=m||DEF;$('wa').hidden=false;open_()};
+$('wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('Aapke liye ek surprise 🎁 '+link),'_blank');
+</script></body></html>
